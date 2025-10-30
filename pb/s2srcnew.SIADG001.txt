@@ -1,0 +1,702 @@
+
+      *+--------------------------------------------------------+*
+      *|                MODULE - SAVING-ACCOUNT                 |*
+      *+--------------------------------------------------------+*
+      *| PROGRAMME-NAME : SIADG001                              |*
+      *| FUNCTION       : GENERAL AUTOPOSTING REQUEST           |*
+      *| CREATE         : JULY, 8-1997 BY DDS-APS/UTSI/BUKOPIN  |*
+      *| MODIFY         : MILLENIUM-2000 BY YOS, MAY 2000       |*
+      *|                  june 2003,by iq                       |*
+      *+--------------------------------------------------------+*
+
+     H
+
+      *+------+
+      *| FILE |
+      *+------+
+
+     FSIGPRO    IF   E           K DISK
+     FSIGTRQ    IF   E           K DISK
+     FSAFMAS    IF   E           K DISK
+     FRKLBATCH  IF   E           K DISK
+     FRKLMAS    IF   E           K DISK
+     FSIGLFM1   UF A E           K DISK
+     FSIGDSPF   CF   E             WORKSTN
+
+      *----------------
+
+     D SALAH           S             40    DIM(19) CTDATA PERRCD(1)
+     D MPIL            S             10    DIM(5)  CTDATA PERRCD(1)
+
+      *----------------
+
+     D VAR0            DS
+     D  WPIL                   1      1  0
+     D  PAR1                   1      1  0
+
+     D VAR1            DS
+     D  WXDAT                  1      8  0
+     D  WXYY                   1      4  0
+     D  WXMM                   5      6  0
+     D  WXDD                   7      8  0
+
+     D VAR2            DS
+     D  WXTGL                  1      8  0
+     D  WXYY0                  1      4  0
+     D  WXYY1                  1      2  0
+     D  WXYY2                  3      4  0
+     D  WXMMM                  5      6  0
+     D  WXDDD                  7      8  0
+
+     D  JMLTGH                       10
+     D  TGH                    1     10  0
+
+     D VAR3            DS
+     D  IXTGL                  1      8  0
+     D  IXYY0                  1      4  0
+     D  IXYY1                  1      2  0
+     D  IXYY2                  3      4  0
+     D  IXMMM                  5      6  0
+     D  IXDDD                  7      8  0
+
+     D VAR4            DS
+     D  PTGL                   1      8  0
+     D  PTHN                   1      4  0
+     D  PBLN                   5      6  0
+     D  PHAR                   7      8  0
+
+      *------------------
+
+     D COMARA        EUDS                  EXTNAME(FEFCOMM)
+
+      *------------------ACCEPT LOCAL DATA AREA
+
+     C     *DTAARA       DEFINE    *LDA          COMARA
+     C                   IN        COMARA
+
+      *------------------KEY LIST
+
+     C     KEY1          KLIST
+     C                   KFLD                    PROREQ
+     C                   KFLD                    BACKRD
+     C                   KFLD                    LACKRD
+
+     C     KEY2          KLIST
+     C                   KFLD                    REQNOM
+     C                   KFLD                    PROCOD
+
+      *------------------ISI KODE PRODUK
+
+     C     AWAL          TAG
+     C                   Z-ADD     0             VAR01
+     C*                  Z-ADD     0             STSKEY            1 0
+     C                   MOVEL     BRNAME        CABANG
+     C                   MOVEL     UNAME         UNAMA
+     C                   Z-ADD     SYDTG         TANGAL
+     C                   Z-ADD     UBRAN         UCAB
+     C                   Z-ADD     ULOC          ULOK
+     C                   EXFMT     REC1
+     C   12              GOTO      AWAL
+     C   03              GOTO      ENDPGM
+     C                   Z-ADD     VAR01         PROCOD
+     C     PROCOD        CHAIN     SAGPRO                             55
+     C                   IF        *IN55 <> '0'
+     C                   GOTO      AWAL
+     C                   ELSE
+     C*                  Z-ADD     STSNB         STSKEY
+     C                   MOVEL     DESKRIPSI     XKET1            25
+     C                   MOVE      PROCOD        PRODK             4 0
+     C                   ENDIF
+
+      *------------------CEK FUNGSI
+
+     C                   MOVE      FUN           WPIL
+     C                   MOVEL     *BLANK        PAR2             30
+     C                   MOVEL     'NO. PLGN'    PAR3             20
+
+      *------------------MULAI PROGRAM
+
+     C     MULAI         TAG
+     C                   Z-ADD     0             XPILIH            1 0
+     C                   MOVEL     PAR2          XJUDUL           24
+     C                   MOVEL     PAR3          XFILIN           20
+     C                   Z-ADD     PAR1          XPILIH
+
+      *------------------PILIHAN FUNGSI
+
+     C     XPILIH        CABEQ     1             INPUTD
+     C     XPILIH        CABEQ     2             UPDATD
+     C     XPILIH        CABEQ     3             AUTHOD
+     C     XPILIH        CABEQ     4             HAPUSD
+     C     XPILIH        CABEQ     5             DISPLD
+     C*    XPILIH        CABEQ     6             LISTDT
+
+      *------------------END OF PROCESS
+
+     C     ENDPGM        TAG
+     C                   SETON                                        LR
+     C                   MOVEL     'SIMENU09'    EPROG
+     C                   OUT       COMARA
+     C                   RETURN
+
+      *------------------INPUT
+
+     C     INPUTD        TAG
+     C                   EXSR      INITV
+     C                   MOVEL     SALAH(6)      XPESAN
+     C     LOPT          TAG
+     C                   EXSR      CLRDSP
+     C                   EXSR      INDSP
+     C     HARPRO        CABGT     31            INPUTD
+     C     XNOMR         CABEQ     *BLANK        INPUTD
+     C     XACNO1        CABEQ     0             INPUTD
+     C                   MOVEl     *BLANK        REQNOM
+     C                   movel     XNOMR         REQNOM
+     C                   Z-ADD     PRODK         PROCOD
+
+      *------------------
+
+     C     KEY2          CHAIN     SAGREQ                             93
+     C  N93              Z-ADD     12            ERR
+     C  N93              EXSR      SNDEMSG
+     C  N93              GOTO      LOPT
+     C                   EXSR      VERIFD
+     C     XS            IFEQ      14
+     C                   Z-ADD     14            ERR
+     C                   EXSR      SNDEMSG
+     C                   ENDIF
+     C     XS            CABGT     1             LOPT
+     C                   MOVEL     XNAMA1        NASBH
+     C                   Z-ADD     0             LASPRO
+     C                   Z-ADD     NDAT          NEXPRO
+     C                   Z-ADD     SYDT          DATINP
+     C                   Z-ADD     ULOC          ULOKIN
+     C                   Z-ADD     UBRAN         UBRAIN
+     C                   MOVEL     UIDSGN        UNAMIN
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   EXSR      TULIST
+     C                   WRITE     SAGREQ
+     C                   MOVEL     *BLANK        REQNM
+     C                   GOTO      INPUTD
+
+      *+--------+
+      *| UPDATE |
+      *+--------+
+
+     C     UPDATD        TAG
+     C                   EXSR      INITV
+     C                   MOVEL     SALAH(6)      XPESAN
+     C     TESTD         TAG
+     C                   EXSR      CLRDSP
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   MOVEL     XNOMR         REQNOM
+     C                   Z-ADD     PRODK         PROCOD
+
+      *------------------
+
+     C     KEY2          CHAIN     SAGREQ                             92
+     C   92              Z-ADD     7             ERR
+     C   92              EXSR      SNDEMSG
+     C   92              GOTO      TESTD
+     C                   EXSR      BACAT
+     C                   EXSR      DSPVAR
+     C                   EXSR      VERIFD
+     C                   MOVEL     *BLANK        XPESAN
+     C     LOPU          TAG
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   Z-ADD     NDAT          IXTGL
+     C                   IF        IXMMM>12 OR IXDDD>31
+     C                   Z-ADD     17            ERR
+     C                   EXSR      SNDEMSG
+     C                   GOTO      UPDATD
+     C                   ENDIF
+     C                   EXSR      VERIFD
+     C     XS            CABGT     1             LOPU
+     C                   MOVEL     SALAH(8)      XPESAN
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   EXSR      TULIST
+     C                   Z-ADD     0             STSREC
+     C                   UPDATE    SAGREQ
+     C                   MOVEL     *BLANK        REQNM
+     C                   GOTO      UPDATD
+
+      *+-----------+
+      *| AUTHORIZE |
+      *+-----------+
+
+     C     AUTHOD        TAG
+     C                   EXSR      INITV
+     C                   MOVEL     SALAH(6)      XPESAN
+     C     TESTA         TAG
+     C                   EXSR      CLRDSP
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   MOVEL     XNOMR         REQNOM
+     C                   Z-ADD     PRODK         PROCOD
+
+      *------------------
+
+     C     KEY2          CHAIN     SAGREQ                             92
+     C   92              MOVEL     SALAH(7)      XPESAN
+     C   92              GOTO      TESTA
+     C                   EXSR      BACAT
+     C                   EXSR      DSPVAR
+     C                   EXSR      VERIFD
+     C                   MOVEL     SALAH(9)      XPESAN
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   EXSR      BACAT
+     C                   Z-ADD     16            ERR
+     C                   EXSR      SNDEMSG
+     C                   MOVEL     UIDSGN        UNAMAU
+     C                   Z-ADD     UBATID        UBATAU
+     C                   Z-ADD     UBRAN         UBRAAU
+     C                   Z-ADD     ULOC          ULOKAU
+     C                   Z-ADD     1             XRECST
+     C                   Z-ADD     XRECST        RECST
+     C                   Z-ADD     1             STSREC
+     C                   UPDATE    SAGREQ
+     C                   GOTO      AUTHOD
+
+      *+---------+
+      *|  HAPUSD |
+      *+---------+
+
+     C     HAPUSD        TAG
+     C                   EXSR      INITV
+     C                   MOVEL     SALAH(6)      XPESAN
+     C     TESTH         TAG
+     C                   EXSR      CLRDSP
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   MOVEL     XNOMR         REQNOM
+     C                   Z-ADD     PRODK         PROCOD
+
+      *------------------
+
+     C     KEY2          CHAIN     SAGREQ                             92
+     C   92              MOVEL     SALAH(7)      XPESAN
+     C   92              GOTO      TESTH
+     C                   EXSR      BACAT
+     C                   EXSR      DSPVAR
+     C                   EXSR      VERIFD
+     C                   MOVEL     SALAH(10)     XPESAN
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   IF        UBATIN = UBATID
+     C                   DELETE    SAGREQ
+     C                   ENDIF
+     C                   GOTO      HAPUSD
+
+      *+----------+
+      *| DISPLAYD |
+      *+----------+
+
+     C     DISPLD        TAG
+     C                   EXSR      INITV
+     C                   MOVEL     SALAH(6)      XPESAN
+     C     TESTDD        TAG
+     C                   EXSR      CLRDSP
+     C                   EXSR      INDSP
+     C   12              GOTO      MULAI
+     C                   MOVEL     XNOMR         REQNOM
+     C                   Z-ADD     PRODK         PROCOD
+
+      *------------------
+
+     C     KEY2          CHAIN     SAGREQ                             92
+     C   92              Z-ADD     7             ERR
+     C   92              EXSR      SNDEMSG
+     C  N92              EXSR      BACAT
+     C  N92              EXSR      VERIFD
+     C  N92              EXSR      DSPVAR
+     C  N92              EXSR      INDSP
+     C                   GOTO      TESTDD
+
+      *+--------+
+      *| LISTDT |
+      *+--------+
+
+      *+--------+
+      *| VERIFD |
+      *+--------+
+
+     C     VERIFD        BEGSR
+     C     XACNO1        COMP      0                                      44
+     C   44              Z-ADD     6             XS
+     C   44              GOTO      GOERR
+     C                   Z-ADD     PRODK         KDPRO
+     C                   MOVE      NDAT          WXTGL
+     C
+     C     XTYPE1        IFEQ      1
+     C                   MOVE      XACNO1        ACNO
+     C     ACNO          CHAIN     SACMAS                             98
+     C   98              Z-ADD     2             XS
+     C   98              GOTO      GOERR
+     C                   Z-ADD     BRCOD         XCAB1
+     C                   Z-ADD     LOKASI        XLOK1
+     C                   MOVEL     NAMA          XNAMA1
+     C     CSSTA         COMP      2                                      73
+     C   73              Z-ADD     5             XS
+     C   73              GOTO      GOERR
+     C     CSSTA         COMP      9                                      88
+     C   88              Z-ADD     13            XS
+     C   88              GOTO      GOERR
+     C                   GOTO      RECEK
+     C                   ENDIF
+     C     XTYPE1        IFEQ      2
+     C                   MOVE      XACNO1        ACNO
+     C                   IF        ACNO > 1900000000
+     C                   Z-ADD     18            ERR
+     C                   EXSR      SNDEMSG
+     C                   ENDIF
+     C     ACNO          CHAIN     ACREC                              97
+     C   97              Z-ADD     2             XS
+     C   97              GOTO      GOERR
+     C                   Z-ADD     BRN           XCAB1
+     C                   Z-ADD     LOKASI        XLOK1
+     C                   MOVEL     BNAME         XNAMA1
+     C     ACNO          CHAIN     RKREC                              91
+     C   91              Z-ADD     2             XS
+     C   91              GOTO      GOERR
+     C                   ELSE
+     C                   Z-ADD     3             XS
+     C                   GOTO      GOERR
+     C                   ENDIF
+     C     RECEK         TAG
+    *C*    XAMTRN        COMP      BLCUR                              94
+    *C*  94              Z-ADD     4             XS
+    *C*  94              GOTO      GOERR
+     C     ACSTA         COMP      0                                      89
+     C   89              Z-ADD     11            XS
+     C   89              GOTO      GOERR
+     C                   Z-ADD     UBRAN         BACKRD
+     C                   Z-ADD     ULOC          LACKRD
+     C                   Z-ADD     XPROCD        PROREQ
+     C     KEY1          CHAIN     SAGTRQ                             87
+     C   87              Z-ADD     14            XS
+     C   87              GOTO      GOERR
+     C     STSTRQ        COMP      1                                  8686
+     C   86              Z-ADD     15            XS
+     C   86              GOTO      GOERR
+     C                   Z-ADD     1             XS
+     C                   MOVEL     ACDES1        XKTRN1
+     C     GOERR         TAG
+     C                   MOVEL     SALAH(XS)     XPESAN
+     C                   ENDSR
+
+      *+----------+
+      *| SUBRUTIN |
+      *+----------+
+
+     C     INITV         BEGSR
+     C                   Z-ADD     0             ERR               2 0
+     C                   Z-ADD     0             XS                2 0
+     C                   Z-ADD     UBATID        XUBAT             4 0
+     C                   MOVEL     *BLANK        XNOMR            16
+     C                   MOVEL     *BLANK        XNOMOR           16
+     C                   Z-ADD     PRODK         XPRODK            4 0
+     C                   Z-ADD     0             XSTSVER           1 0
+     C                   Z-ADD     0             XACNO1           10 0
+     C                   Z-ADD     0             XCAB1             3 0
+     C                   Z-ADD     0             XLOK1             2 0
+     C                   Z-ADD     0             XTYPE1            1 0
+     C                   Z-ADD     0             XTGLTB            8 0
+     C                   Z-ADD     0             XTGLTT            8 0
+     C                   MOVEL     'Y'           XSTREQ            1
+     C                   Z-ADD     0             XAMTRN           15 2
+     C                   Z-ADD     0             XPROCD            4 0
+     C                   MOVEL     *BLANK        XKTRN1           30
+     C                   MOVEL     *BLANK        XNAMA1           30
+     C                   Z-ADD     0             XRECST            1 0
+     C                   MOVEL     *BLANK        XPESAN           40
+     C                   MOVEL     *BLANK        NAMAP            35
+     C                   Z-ADD     SYDT          XNDAT             8 0
+     C                   Z-ADD     0             XLDAT             8 0
+     C                   Z-ADD     0             XBULPRO           1 0
+     C                   Z-ADD     0             XHARPRO           2 0
+     C                   ENDSR
+
+      *------------------
+
+     C     TULIST        BEGSR
+     C                   Z-ADD     XUBAT         UBATIN
+     C                   Z-ADD     0             UBATAU
+     C                   Z-ADD     0             UBRAAU
+     C                   Z-ADD     0             ULOKAU
+     C                   MOVEL     'B'           POSBAS
+     C                   MOVEL     XNOMR         REQNOM
+     C                   Z-ADD     XACNO1        ACCDBT
+     C                   Z-ADD     UCAB          BACNOD
+     C                   Z-ADD     ULOK          LACNOD
+     C                   Z-ADD     XTYPE1        TYPDBT
+     C                   Z-ADD     NDAT          NEXPRO
+     C                   Z-ADD     BULPRO        MPRO
+     C                   Z-ADD     HARPRO        DPRO
+     C                   MOVEL     XNAMA1        REQDES
+     C                   Z-ADD     PRODK         PROCOD
+     C                   MOVE      XSTREQ        STSREQ
+     C                   Z-ADD     0             STSPRS
+     C                   Z-ADD     0             STSVER
+     C                   Z-ADD     XRECST        STSREC
+     C                   ENDSR
+
+      *------------------
+
+     C     BACAT         BEGSR
+     C                   MOVEL     REQNOM        XNOMR
+     C                   Z-ADD     ACCDBT        XACNO1
+     C                   Z-ADD     BACNOD        XCAB1
+     C                   Z-ADD     LACNOD        XLOK1
+     C                   Z-ADD     TYPDBT        XTYPE1
+     C                   Z-ADD     REQAMT        XAMTRN
+     C                   Z-ADD     PROCOD        XPROCD
+     C                   Z-ADD     PROCOD        XPRODK
+     C                   MOVEL     REQDES        XKTRN1
+     C                   Z-ADD     STSREC        XRECST
+     C                   Z-ADD     NEXPRO        XNDAT
+     C                   Z-ADD     LASPRO        XLDAT
+     C                   Z-ADD     MPRO          XBULPRO
+     C                   Z-ADD     DPRO          XHARPRO
+     C                   Z-ADD     DATINP        WXDAT
+     C                   Z-ADD     DATINP        WXTGL
+     C*                  Z-ADD     STSVER        XSTSVER
+     C                   ENDSR
+
+      *------------------
+
+     C     DSPVAR        BEGSR
+     C                   MOVEL     REQNOM        REQNM
+     C                   Z-ADD     ACCDBT        NOAC1
+     C                   Z-ADD     TYPDBT        TIPE1
+     C                   MOVEL     REQDES        NASBH
+     C                   Z-ADD     STSREC        RECST
+     C                   Z-ADD     NEXPRO        NDAT
+     C                   Z-ADD     LASPRO        LDAT
+     C                   Z-ADD     MPRO          BULPRO
+     C                   Z-ADD     DPRO          HARPRO
+     C                   ENDSR
+
+      *------------------
+
+     C     CLRDSP        BEGSR
+     C                   MOVEL     *BLANK        PESAN
+     C                   MOVEL     XKET1         KET1
+     C                   MOVEL     MPIL(WPIL)    MODP
+     C                   MOVEL     *BLANK        REQNM
+     C                   Z-ADD     PRODK         KDPRO
+     C                   Z-ADD     0             NOAC1
+     C                   Z-ADD     0             TIPE1
+     C                   MOVEL     *BLANK        NASBH
+     C                   Z-ADD     0             BULPRO
+     C                   Z-ADD     0             HARPRO
+     C                   Z-ADD     SYDT          NDAT
+     C                   Z-ADD     0             LDAT
+     C                   Z-ADD     0             RECST
+     C                   ENDSR
+
+      *------------------
+
+     C     INDSP         BEGSR
+     C                   Z-ADD     SYDTG         TANGAL
+     C                   MOVEL     BRNAME        CAB
+     C                   Z-ADD     UBRAN         UCAB
+     C                   Z-ADD     ULOC          ULOK
+     C                   MOVEL     UNAME         NMUSR
+     C                   Z-ADD     UBATID        UBATK
+     C                   EXFMT     INDAT1
+     C   03              GOTO      ENDPGM
+     C                   MOVE      WPIL          XPILIH
+     C                   MOVE      REQNM         XNOMR
+     C                   Z-ADD     TIPE1         XTYPE1
+     C     XTYPE1        COMP      0                                  444343
+     C   44              Z-ADD     NOAC1         XACNO1
+     C   43              Z-ADD     0             XACNO1
+     C                   Z-ADD     NDAT          XNDAT
+     C                   Z-ADD     LDAT          XLDAT
+     C                   Z-ADD     BULPRO        XBULPRO
+     C                   Z-ADD     HARPRO        XHARPRO
+     C                   Z-ADD     NDAT          WXDAT
+     C                   Z-ADD     NDAT          WXTGL
+     C                   Z-ADD     KDPRO         XPRODK
+     C                   Z-ADD     KDPRO         XPROCD
+     C                   ENDSR
+
+     C     SNDEMSG       BEGSR
+     C                   MOVEL     SALAH(ERR)    XPESAN
+     C                   MOVEL     XPESAN        PESAN
+     C                   EXFMT     INDAT1
+     C   12              GOTO      MULAI
+     C                   ENDSR
+
+     C     HITTGL        BEGSR
+     C                   Z-ADD     NDAT          WXDAT
+     C                   Z-ADD     NDAT          WXTGL
+     C                   Z-ADD     0             HSL               3 0
+     C                   Z-ADD     0             SISA              2 0
+     C     WXYY          DIV       4             HSL
+     C                   MVR                     SISA
+
+     C                   IF        BULPRO > 0
+     C                   EVAL      WXMMM = WXMMM + BULPRO
+     C                   IF        WXMMM > 12
+     C                   EVAL      WXMMM = WXMMM - 12
+     C                   ADD       1             WXYY0
+     C                   ENDIF
+     C                   ENDIF
+
+     C                   IF        HARPRO > 0
+     C                   EVAL      WXDDD = WXDDD + HARPRO
+
+      *------------------JANUARI
+
+     C                   IF        WXMMM = 01
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------FEBRUARI
+
+     C                   IF        WXMMM = 02
+     C                   IF        SISA  = 0
+     C                   IF        WXDDD > 29
+     C                   EVAL      WXDDD = WXDDD - 29
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ELSE
+     C                   IF        WXDDD > 28
+     C                   EVAL      WXDDD = WXDDD - 28
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------MARET
+
+     C                   IF        WXMMM = 03
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------APRIL
+
+     C                   IF        WXMMM = 04
+     C                   IF        WXDDD > 30
+     C                   EVAL      WXDDD = WXDDD - 30
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------MEI
+
+     C                   IF        WXMMM = 05
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------JUNI
+
+     C                   IF        WXMMM = 06
+     C                   IF        WXDDD > 30
+     C                   EVAL      WXDDD = WXDDD - 30
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------JULI
+
+     C                   IF        WXMMM = 07
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------AGUSTUS
+
+     C                   IF        WXMMM = 08
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------SEPTEMBER
+
+     C                   IF        WXMMM = 09
+     C                   IF        WXDDD > 30
+     C                   EVAL      WXDDD = WXDDD - 30
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------OKTOBER
+
+     C                   IF        WXMMM = 10
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------NOVEMBER
+
+     C                   IF        WXMMM = 11
+     C                   IF        WXDDD > 30
+     C                   EVAL      WXDDD = WXDDD - 30
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------DESEMBER
+
+     C                   IF        WXMMM = 12
+     C                   IF        WXDDD > 31
+     C                   EVAL      WXDDD = WXDDD - 31
+     C                   EVAL      WXMMM = WXMMM + 1
+     C                   ENDIF
+     C                   ENDIF
+
+      *------------------
+     C                   ENDIF
+
+     C                   Z-ADD     WXTGL         XNDAT
+     C                   ENDSR
+
+     C* ARRAY *---------------------------------------------------
+**
+INPUT NO.PELANGGAN/TLP/VISA/..
+NO.ACCOUNT TIDAK ADA
+TYPE ACCOUNT SALAH
+SALDO TIDAK CUKUP
+STS-ACCOUNT PASIF, HRS DI-AUTH
+INPUT NO.PELANGGAN/TLP/VISA/..
+NO.PELGN/TLP/VISA/... TDK ADA
+TEKAN -ENTER  U/  UPDATE
+TEKAN -ENTER  U/  AUTHORIZE
+TEKAN -ENTER  U/  DELETE
+NO.ACCOUNT-1 NOT AUTHORIZE
+NO.PELGAN/TLP/VISA/..SDH ADA
+NO.ACCOUNT SUDAH DI-TUTUP
+TABEL PRODUK BELUM ADA
+TABEL PRODUK BELUM AUTH.
+AUTHORIZED...ENTER TERUS
+TANGGAL SALAH !! (YYYYMMDD)
+KS TIDAK DIPERKENANKAN !
+ISI DENGAN 1/2/3/4 !
+**
+INPUT
+RUBAH
+AUTHORIZE
+HAPUS
+DISPLAY

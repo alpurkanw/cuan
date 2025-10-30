@@ -1,0 +1,58 @@
+CREATE TABLE Signature.dbo.LIST_FILE_SIGNATURE (
+	ID decimal(38,0) NOT NULL,
+	L_Namafile varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	L_Uidinp varchar(10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	L_Reserve1 varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	L_Reserve2 varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	L_Reserve3 decimal(38,0) NULL,
+	L_Reserve4 decimal(38,0) NULL,
+	L_TIMESTAMP datetime NULL
+);
+
+INSERT INTO LIST_FILE_SIGNATURE (ID, L_Namafile, L_TIMESTAMP) 
+VALUES 
+	(1001, 'KTP', GETDATE()),
+    (1002, 'NPWP', GETDATE()), 
+    (1003, 'Signature', GETDATE()),
+    (1004, 'Surat Ijin Mengemudi', GETDATE()), 
+    (1005, 'Kartu Keluarga (KK)', GETDATE()),
+    (1006, 'Sidik Jari', GETDATE()),
+    (1007, 'Paspor', GETDATE()), 
+    (1008, 'Kartu Identitas Pelajar', GETDATE()),
+    (1009, 'Foto Diri', GETDATE()), 
+    (1010, 'SK Pensiun', GETDATE()),
+    (1011, 'Kartu Identitas Pensiunan (KARIP)', GETDATE()),
+    (1012, 'Tax ID', GETDATE()), 
+    (1013, 'National ID for Kids', GETDATE()),
+    (1014, 'Fingerprint', GETDATE()), 
+    (1015, 'Driving License', GETDATE()),
+    (1016, 'Lain-lain', GETDATE());
+
+CREATE TABLE Signature.dbo.TBM_SIGNATURE (
+	T_BRN decimal(3,0) NULL,
+	T_Loc decimal(3,0) NULL,
+	T_CSNO decimal(7,0) NULL,
+	T_Acno decimal(10,0) NULL,
+	T_CIFALL decimal(10,0) NULL,
+	T_Typeacc decimal(1,0) NULL,
+	T_Nameacc varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Namefile varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_NamefileKlasifikasi varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Tipefile varchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Uidinp varchar(10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Date varchar(8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Time varchar(8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Approval decimal(2,0) NULL,
+	T_Migrasi decimal(2,0) NULL,
+	T_Uidapp varchar(10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Dateapp varchar(8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Timeapp varchar(8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Uidmod varchar(10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Datemod varchar(8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Timemod varchar(8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Reserve1 varchar(15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Reserve2 varchar(500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	T_Reserve3 decimal(16,2) NULL,
+	T_Reserve4 decimal(38,0) NULL
+);
+
